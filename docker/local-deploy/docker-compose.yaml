@@ -1,0 +1,59 @@
+name: parking-microservice-java
+
+services:
+  parking_db:
+    image: postgres:latest
+    container_name: parking_db_java
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: db_pw
+      POSTGRES_DB: parking_db_java
+    ports:
+      - "5453:5432"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "admin", "-d", "parking_db_java" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  capacity_db:
+    image: postgres:latest
+    container_name: capacity_db_java
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: db_pw
+      POSTGRES_DB: capacity_db_java
+    ports:
+      - "5454:5432"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "admin", "-d", "capacity_db_java" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+#  app:
+#    image: parking-service-go:latest
+#    #    pull_policy: always
+#    pull_policy: never
+#    ports:
+#      - "8110:8110"
+#    environment:
+#      # Parking DB connection
+#      - PARKING_DB_HOST=parking_db_go
+#      - PARKING_DB_PORT=5432
+#      - PARKING_DB_NAME=parking_db_go
+#      - PARKING_DB_USER=admin
+#      - PARKING_DB_PASSWORD=db_pw
+#      # Capacity DB connection
+#      - CAPACITY_DB_HOST=capacity_db_go
+#      - CAPACITY_DB_PORT=5432
+#      - CAPACITY_DB_NAME=capacity_db_go
+#      - CAPACITY_DB_USER=admin
+#      - CAPACITY_DB_PASSWORD=db_pw
+#    depends_on:
+#      parking_db:
+#        condition: service_healthy
+#      capacity_db:
+#        condition: service_healthy

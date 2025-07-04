@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="7d86daed-7e95-4f61-bb7f-fecaf423a186" author="tun">
+    <sql>CREATE
+    EXTENSION IF NOT EXISTS "uuid-ossp";</sql>
+  </changeSet>
+
+  <changeSet id="934cdd13-6b2a-4dcc-a4bd-d6dccd09ac38" author="tun">
+    <sql>CREATE TYPE parking_state AS ENUM ('open', 'closed');</sql>
+  </changeSet>
+
+  <changeSet id="eb8d08f8-a11b-4071-8799-cbd22e1f60c3" author="tun">
+    <sql>CREATE TYPE parking_type AS ENUM ('parking_garage', 'parking_space');</sql>
+  </changeSet>
+
+  <changeSet id="8d5649aa-4916-437a-83d5-39ea497c468b" author="tun">
+    <createTable tableName="addresses">
+      <column name="id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+        <constraints primaryKey="true"/>
+      </column>
+      <column name="longitude" type="float"/>
+      <column name="latitude" type="float"/>
+    </createTable>
+    <addUniqueConstraint tableName="addresses" columnNames="longitude,latitude"/>
+  </changeSet>
+
+  <changeSet id="db26e268-14aa-40ba-9be1-c606a3570538" author="tun">
+    <createTable tableName="parkings">
+      <column name="id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+        <constraints primaryKey="true"/>
+      </column>
+      <column name="name" type="varchar(255)">
+        <constraints unique="true"/>
+      </column>
+      <column name="website" type="varchar(255)"/>
+      <column name="state" type="parking_state"/>
+      <column name="parking_type" type="parking_type"/>
+      <column name="parking_total" type="int"/>
+      <column name="address_id" type="UUID">
+        <constraints unique="true"/>
+      </column>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="parkings" baseColumnNames="address_id"
+                             constraintName="fk_parkings_addresses_address_id"
+                             referencedTableName="addresses" referencedColumnNames="id"/>
+  </changeSet>
+</databaseChangeLog>

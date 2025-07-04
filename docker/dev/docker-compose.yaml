@@ -1,0 +1,25 @@
+# awesome compose: https://github.com/docker/awesome-compose
+name: parking-microservice-java-dev
+
+services:
+  parking_db:
+    image: postgres:latest
+    container_name: parking_db_java-dev
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: db_pw
+      POSTGRES_DB: parking_db_java
+    ports:
+      - "5453:5432"
+
+  capacity_db:
+    image: postgres:latest
+    container_name: capacity_db_java-dev
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: db_pw
+      POSTGRES_DB: capacity_db_java
+    ports:
+      - "5454:5432"
