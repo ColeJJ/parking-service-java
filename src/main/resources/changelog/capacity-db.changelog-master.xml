@@ -4,4 +4,24 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
+
+  <changeSet id="f97f2f57-5e81-47e5-a532-790921f87036" author="tun">
+    <sql>
+      CREATE
+      EXTENSION IF NOT EXISTS "uuid-ossp";
+    </sql>
+  </changeSet>
+
+  <changeSet id="224484bc-d539-4b09-8135-4718d4cc0f12" author="tun">
+    <createTable tableName="capacities">
+      <column name="id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+        <constraints primaryKey="true"/>
+      </column>
+      <column name="parking_id" type="UUID"/>
+      <column name="name" type="varchar(255)"/>
+      <column name="parking_free" type="int"/>
+      <column name="timestamp" type="timestamp"/>
+    </createTable>
+  </changeSet>
+
 </databaseChangeLog>
