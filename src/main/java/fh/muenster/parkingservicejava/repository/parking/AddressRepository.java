@@ -8,5 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import fh.muenster.parkingservicejava.entity.parking.Address;
 
 public interface AddressRepository extends JpaRepository<Address, UUID> {
-    Optional<Address> findByLatitudeAndLongitude(float lat, float lon);
+    Optional<Address> findByLatitudeAndLongitude(double lat, double lon);
 }

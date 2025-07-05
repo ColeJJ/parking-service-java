@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Geometry {
     private String type;
-    private List<Float> coordinates;
+    private List<Double> coordinates;
 
     public String getType() {
         return type;
@@ -14,11 +14,11 @@ public class Geometry {
         this.type = type;
     }
 
-    public List<Float> getCoordinates() {
+    public List<Double> getCoordinates() {
         return coordinates;
     }
 
-    public void setCoordinates(final List<Float> coordinates) {
+    public void setCoordinates(final List<Double> coordinates) {
         this.coordinates = coordinates;
     }
 }
