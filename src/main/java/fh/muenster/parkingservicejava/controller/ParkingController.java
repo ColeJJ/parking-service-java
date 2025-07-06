@@ -2,9 +2,11 @@ package fh.muenster.parkingservicejava.controller;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,8 +34,6 @@ public class ParkingController {
         return parkingRepository.findAll();
     }
 
-
-    //    .route("/api/v1/parking", post(create_parking))
     @PostMapping("/api/v1/parking")
     public Parking createParking(@RequestBody final ParkingCreationRequest body) {
         final Optional<Address> aOpt = addressRepository.findByLatitudeAndLongitude(body.latitude(), body.longitude());
@@ -58,15 +58,37 @@ public class ParkingController {
         return parkingRepository.save(p);
     }
 
+    @GetMapping("/api/v1/parking/{id}")
+    public Parking getParking(@PathVariable final UUID id) {
+        final Optional<Parking> pOpt = parkingRepository.findById(id);
 
-    //    .route("/api/v1/parkings", get(get_all_parkings))
-    //    .route("/api/v1/parking/{:id}", get(get_parking_by_id))
-    //    .route("/api/v1/parking/{:id}/capacity", get(get_capacity_by_id))
-    //    .route("/api/v1/parking/{:id}", put(modify_parking))
-    //    .route("/api/v1/parking/{:id}", delete(delete_parking))
-    //    .route("/api/v1/addresses", get(get_addresses))
-    //    .route("/api/v1/address/{:id}", get(get_address_by_id))
-    //    .route("/api/v1/capacities", get(get_all_capacities))
+        if (pOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking with id '" + id + "' not found.");
+        }
+
+        return pOpt.get();
+    }
+
+    @GetMapping("/api/v1/addresses")
+    public List<Address> getAddresses() {
+        return addressRepository.findAll();
+    }
+
+    @GetMapping("api/v1/address/{id}")
+    public Address getAddressById(@PathVariable final UUID id) {
+        final Optional<Address> aOpt = addressRepository.findById(id);
+
+        if (aOpt.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Address with id '" + id + "' not found");
+        }
+
+        return aOpt.get();
+    }
+
+    // todo: .route("/api/v1/parking/{:id}/capacity", get(get_capacity_by_id))
+    // todo: .route("/api/v1/parking/{:id}", put(modify_parking))
+    // todo: .route("/api/v1/parking/{:id}", delete(delete_parking))
+    // todo: .route("/api/v1/capacities", get(get_all_capacities))
 
 
 }
