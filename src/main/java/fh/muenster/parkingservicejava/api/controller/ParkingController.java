@@ -1,4 +1,4 @@
-package fh.muenster.parkingservicejava.controller;
+package fh.muenster.parkingservicejava.api.controller;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import fh.muenster.parkingservicejava.api.utils.DataMessageResponse;
+import fh.muenster.parkingservicejava.api.utils.DataSuccessResponse;
 import fh.muenster.parkingservicejava.entity.capacity.Capacity;
 import fh.muenster.parkingservicejava.entity.parking.Address;
 import fh.muenster.parkingservicejava.entity.parking.Parking;
@@ -36,13 +38,14 @@ public class ParkingController {
         this.capacityRepository = capacityRepository;
     }
 
+    // todo: ApiSuccess Response
     @GetMapping("/api/v1/parkings")
-    public List<Parking> getParkings() {
-        return parkingRepository.findAll();
+    public DataSuccessResponse<List<Parking>> getParkings() {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.findAll());
     }
 
     @PostMapping("/api/v1/parking")
-    public Parking createParking(@RequestBody final ParkingCreationRequest body) {
+    public DataSuccessResponse<Parking> createParking(@RequestBody final ParkingCreationRequest body) {
         addressRepository.findByLatitudeAndLongitude(body.latitude(), body.longitude()).ifPresent(existingAddress -> {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Address is already used.");
         });
@@ -59,31 +62,31 @@ public class ParkingController {
         p.setState(body.state());
         p.setAddress(a);
 
-        return parkingRepository.save(p);
+        return new DataSuccessResponse<>(HttpStatus.CREATED.value(), parkingRepository.save(p));
     }
 
     @GetMapping("/api/v1/parking/{id}")
-    public Parking getParking(@PathVariable final UUID id) {
-        return parkingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking with id '" + id + "' not found."));
+    public DataSuccessResponse<Parking> getParking(@PathVariable final UUID id) {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking with id '" + id + "' not found.")));
     }
 
     @GetMapping("/api/v1/addresses")
-    public List<Address> getAddresses() {
-        return addressRepository.findAll();
+    public DataSuccessResponse<List<Address>> getAddresses() {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), addressRepository.findAll());
     }
 
     @GetMapping("/api/v1/address/{id}")
-    public Address getAddressById(@PathVariable final UUID id) {
-        return addressRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Address with id '" + id + "' not found"));
+    public DataSuccessResponse<Address> getAddressById(@PathVariable final UUID id) {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), addressRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Address with id '" + id + "' not found")));
     }
 
     @GetMapping("/api/v1/parking/{id}/capacity")
-    public Capacity getParkingCapacity(@PathVariable final UUID id) {
-        return capacityRepository.findLatestByParkingId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Capacity for parking with id '" + id + "' not found"));
+    public DataSuccessResponse<Capacity> getParkingCapacity(@PathVariable final UUID id) {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findLatestByParkingId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Capacity for parking with id '" + id + "' not found")));
     }
 
     @PutMapping("/api/v1/parking/{id}")
-    public Parking modifyParking(@PathVariable final UUID id, @RequestBody final ParkingModificationRequest body) {
+    public DataSuccessResponse<Parking> modifyParking(@PathVariable final UUID id, @RequestBody final ParkingModificationRequest body) {
         final Parking p = parkingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking with id'" + id + "' not found."));
 
         Optional.ofNullable(body.state()).ifPresent(p::setState);
@@ -92,12 +95,12 @@ public class ParkingController {
         Optional.ofNullable(body.parkingTotal()).ifPresent(p::setParkingTotal);
         Optional.ofNullable(body.website()).ifPresent(p::setWebsite);
 
-        return parkingRepository.save(p);
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.save(p));
     }
 
     @DeleteMapping("/api/v1/parking/{id}")
-    public String deleteParking(@PathVariable final UUID id) {
+    public DataMessageResponse deleteParking(@PathVariable final UUID id) {
         parkingRepository.deleteById(id);
-        return "Successfully removed the parking.";
+        return new DataMessageResponse(HttpStatus.OK.value(), "Successfully removed the parking.");
     }
 }

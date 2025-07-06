@@ -1,4 +1,4 @@
-package fh.muenster.parkingservicejava.controller;
+package fh.muenster.parkingservicejava.api.controller;
 
 import java.util.List;
 
