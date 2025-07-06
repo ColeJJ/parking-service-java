@@ -38,7 +38,6 @@ public class ParkingController {
         this.capacityRepository = capacityRepository;
     }
 
-    // todo: ApiSuccess Response
     @GetMapping("/api/v1/parkings")
     public DataSuccessResponse<List<Parking>> getParkings() {
         return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.findAll());

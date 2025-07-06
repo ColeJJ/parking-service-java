@@ -2,9 +2,11 @@ package fh.muenster.parkingservicejava.api.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import fh.muenster.parkingservicejava.api.utils.DataSuccessResponse;
 import fh.muenster.parkingservicejava.entity.capacity.Capacity;
 import fh.muenster.parkingservicejava.repository.capacity.CapacityRepository;
 
@@ -18,7 +20,7 @@ public class CapacityController {
     }
 
     @GetMapping("/api/v1/capacities")
-    public List<Capacity> getCapacities() {
-        return capacityRepository.findAll();
+    public DataSuccessResponse<List<Capacity>> getCapacities() {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findAll());
     }
 }
