@@ -33,27 +33,33 @@ services:
       timeout: 3s
       retries: 5
 
-#  app:
-#    image: parking-service-go:latest
-#    #    pull_policy: always
-#    pull_policy: never
-#    ports:
-#      - "8110:8110"
-#    environment:
-#      # Parking DB connection
-#      - PARKING_DB_HOST=parking_db_go
-#      - PARKING_DB_PORT=5432
-#      - PARKING_DB_NAME=parking_db_go
-#      - PARKING_DB_USER=admin
-#      - PARKING_DB_PASSWORD=db_pw
-#      # Capacity DB connection
-#      - CAPACITY_DB_HOST=capacity_db_go
-#      - CAPACITY_DB_PORT=5432
-#      - CAPACITY_DB_NAME=capacity_db_go
-#      - CAPACITY_DB_USER=admin
-#      - CAPACITY_DB_PASSWORD=db_pw
-#    depends_on:
-#      parking_db:
-#        condition: service_healthy
-#      capacity_db:
-#        condition: service_healthy
+  app:
+    image: parking-service-java:latest
+    #    pull_policy: always
+    pull_policy: never
+    ports:
+      - "8210:8210"
+    environment:
+      # Parking DB connection
+      - PARKING_DB_HOST=parking_db_java
+      - PARKING_DB_PORT=5432
+      - PARKING_DB_NAME=parking_db_java
+      - PARKING_DB_USER=admin
+      - PARKING_DB_PASSWORD=db_pw
+      # Capacity DB connection
+      - CAPACITY_DB_HOST=capacity_db_java
+      - CAPACITY_DB_PORT=5432
+      - CAPACITY_DB_NAME=capacity_db_java
+      - CAPACITY_DB_USER=admin
+      - CAPACITY_DB_PASSWORD=db_pw
+    depends_on:
+      parking_db:
+        condition: service_healthy
+      capacity_db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: 2
+          memory: 2G
+
