@@ -3,6 +3,7 @@ package fh.muenster.parkingservicejava.config;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
@@ -22,16 +23,32 @@ import liquibase.integration.spring.SpringLiquibase;
 @EnableJpaRepositories(basePackages = "fh.muenster.parkingservicejava.repository.parking", entityManagerFactoryRef = "parkingEntityManagerFactory", transactionManagerRef = "parkingTransactionManager")
 public class ParkingDataSourceConfig {
 
+    @Value("${PARKING_DB_HOST:localhost}")
+    private String dbHost;
+
+    @Value("${PARKING_DB_PORT:5453}")
+    private String dbPort;
+
+    @Value("${PARKING_DB_NAME:parking_db_java}")
+    private String dbName;
+
+    @Value("${PARKING_DB_USERNAME:admin}")
+    private String dbUsername;
+
+    @Value("${PARKING_DB_PASSWORD:db_pw}")
+    private String dbPassword;
+
     @Bean
     @Primary
     public DataSource parkingDataSource() {
-        return DataSourceBuilder.create().driverClassName("org.postgresql.Driver").url("jdbc:postgresql://localhost:5453/parking_db_java").username("admin").password("db_pw").build();
+        final String url = String.format("jdbc:postgresql://%s:%s/%s", dbHost, dbPort, dbName);
+        return DataSourceBuilder.create().driverClassName("org.postgresql.Driver").url(url).username(dbUsername).password(dbPassword).build();
     }
 
     @Bean
     @Primary
-    public SpringLiquibase parkingLiquibase(@Qualifier("parkingDataSource") DataSource dataSource) {
-        SpringLiquibase liquibase = new SpringLiquibase();
+    public SpringLiquibase parkingLiquibase(@Qualifier("parkingDataSource") final DataSource dataSource) {
+        final SpringLiquibase liquibase = new SpringLiquibase();
         liquibase.setDataSource(dataSource);
         liquibase.setChangeLog("classpath:changelog/parking-db.changelog-master.xml");
         return liquibase;
@@ -39,13 +56,13 @@ public class ParkingDataSourceConfig {
 
     @Bean
     @Primary
-    public LocalContainerEntityManagerFactoryBean parkingEntityManagerFactory(EntityManagerFactoryBuilder builder, @Qualifier("parkingDataSource") DataSource dataSource) {
+    public LocalContainerEntityManagerFactoryBean parkingEntityManagerFactory(final EntityManagerFactoryBuilder builder, @Qualifier("parkingDataSource") final DataSource dataSource) {
         return builder.dataSource(dataSource).packages("fh.muenster.parkingservicejava.entity.parking").persistenceUnit("parking").build();
     }
 
     @Bean
     @Primary
-    public PlatformTransactionManager parkingTransactionManager(@Qualifier("parkingEntityManagerFactory") EntityManagerFactory entityManagerFactory) {
+    public PlatformTransactionManager parkingTransactionManager(@Qualifier("parkingEntityManagerFactory") final EntityManagerFactory entityManagerFactory) {
         return new JpaTransactionManager(entityManagerFactory);
     }
 }

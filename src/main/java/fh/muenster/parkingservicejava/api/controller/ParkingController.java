@@ -25,6 +25,7 @@ import fh.muenster.parkingservicejava.repository.capacity.CapacityRepository;
 import fh.muenster.parkingservicejava.repository.parking.AddressRepository;
 import fh.muenster.parkingservicejava.repository.parking.ParkingRepository;
 
+// todo: response keys passen noch nicht -> bsp parkingId anstelle von parking_id
 @RestController
 public class ParkingController {
 
