@@ -46,13 +46,20 @@ public class ParkingController {
 
     @PostMapping("/api/v1/parking")
     public DataSuccessResponse<Parking> createParking(@RequestBody final ParkingCreationRequest body) {
-        addressRepository.findByLatitudeAndLongitude(body.latitude(), body.longitude()).ifPresent(existingAddress -> {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Address is already used.");
-        });
+        final Address a;
+        final Optional<Address> aOpt = addressRepository.findByLatitudeAndLongitude(body.latitude(), body.longitude());
 
-        final Address a = new Address();
-        a.setLatitude(body.latitude());
-        a.setLongitude(body.longitude());
+        if (aOpt.isPresent()) {
+            if (parkingRepository.existsByAddressId(aOpt.get().getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Address is already used.");
+            }
+
+            a = aOpt.get();
+        } else {
+            a = new Address();
+            a.setLatitude(body.latitude());
+            a.setLongitude(body.longitude());
+        }
 
         final Parking p = new Parking();
         p.setName(body.name());
