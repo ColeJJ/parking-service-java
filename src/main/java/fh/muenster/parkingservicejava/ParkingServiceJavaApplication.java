@@ -38,14 +38,14 @@ public class ParkingServiceJavaApplication implements CommandLineRunner {
         this.capacityRepository = capacityRepository;
     }
 
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
         SpringApplication.run(ParkingServiceJavaApplication.class, args);
     }
 
 
     @Override
     @Transactional
-    public void run(String... args) {
+    public void run(final String... args) {
         final RestClient restClient = RestClient.create();
         final MsParkingResponse parkingResp = restClient.get().uri("https://api.dashboard.smartcity.ms/parking").accept(MediaType.APPLICATION_JSON).retrieve().body(MsParkingResponse.class);
 
@@ -75,7 +75,7 @@ public class ParkingServiceJavaApplication implements CommandLineRunner {
         }
 
         Thread.ofVirtual().start(() -> {
-            ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+            final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
             scheduler.scheduleAtFixedRate(() -> {
                 final MsParkingResponse capacityResp = restClient.get().uri("https://api.dashboard.smartcity.ms/parking").accept(MediaType.APPLICATION_JSON).retrieve().body(MsParkingResponse.class);
                 if (capacityResp != null) {
@@ -91,6 +91,18 @@ public class ParkingServiceJavaApplication implements CommandLineRunner {
                         c.setParkingFree(obj.getParkingFree());
 
                         capacities.add(c);
+
+                        final Parking existP = parkingRepository.findByName(msp.getProperties().getName());
+
+                        if (Objects.nonNull(existP)) {
+                            final ParkingState s = Objects.equals(msp.getProperties().getStatus(), "frei") ? ParkingState.Open : ParkingState.Closed;
+                            if (!Objects.equals(existP.getState(), s)) {
+                                existP.setState(s);
+                                parkingRepository.save(existP);
+                            }
+
+                            System.out.println("State of the parking with name " + existP.getName() + " was checked and updated if necessary.");
+                        }
                     }
 
                     capacityRepository.saveAll(capacities);
