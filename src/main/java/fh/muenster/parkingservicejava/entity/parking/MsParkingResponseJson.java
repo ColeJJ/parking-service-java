@@ -2,9 +2,9 @@ package fh.muenster.parkingservicejava.entity.parking;
 
 import java.util.List;
 
-public class MsParkingResponse {
+public class MsParkingResponseJson {
     private String type;
-    private List<MsParkingPlace> features;
+    private List<MsParkingPlaceJson> features;
 
     public String getType() {
         return type;
@@ -14,11 +14,11 @@ public class MsParkingResponse {
         this.type = type;
     }
 
-    public List<MsParkingPlace> getFeatures() {
+    public List<MsParkingPlaceJson> getFeatures() {
         return features;
     }
 
-    public void setFeatures(final List<MsParkingPlace> features) {
+    public void setFeatures(final List<MsParkingPlaceJson> features) {
         this.features = features;
     }
 }

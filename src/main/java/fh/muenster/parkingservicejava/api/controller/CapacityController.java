@@ -21,6 +21,11 @@ public class CapacityController {
 
     @GetMapping("/api/v1/capacities")
     public DataSuccessResponse<List<Capacity>> getCapacities() {
-        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findAll());
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findAllByOrderByTimestampDesc());
+    }
+
+    @GetMapping("/api/v1/live_capacities")
+    public DataSuccessResponse<List<Capacity>> getLiveCapacities() {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findByLatestTrue());
     }
 }
