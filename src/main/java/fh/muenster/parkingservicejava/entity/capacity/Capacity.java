@@ -19,6 +19,7 @@ public class Capacity {
     private String name;
     private int parkingFree;
     private LocalDateTime timestamp;
+    private boolean latest;
 
     public UUID getId() {
         return id;
@@ -58,5 +59,13 @@ public class Capacity {
 
     public void setTimestamp(final LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public boolean isLatest() {
+        return latest;
+    }
+
+    public void setLatest(final boolean latest) {
+        this.latest = latest;
     }
 }

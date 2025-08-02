@@ -24,4 +24,12 @@
     </createTable>
   </changeSet>
 
+  <changeSet id="bf3342aa-0703-4ce1-9717-1850a5e60043" author="tun">
+    <addColumn tableName="capacities">
+        <column name="latest" type="bool" defaultValue="0">
+            <constraints nullable="false"/>
+        </column>
+    </addColumn>
+  </changeSet>
+
 </databaseChangeLog>

@@ -13,13 +13,15 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import fh.muenster.parkingservicejava.entity.capacity.Capacity;
 import fh.muenster.parkingservicejava.entity.parking.Address;
-import fh.muenster.parkingservicejava.entity.parking.MsParkingPlace;
-import fh.muenster.parkingservicejava.entity.parking.MsParkingResponse;
+import fh.muenster.parkingservicejava.entity.parking.MsParkingPlaceXml;
+import fh.muenster.parkingservicejava.entity.parking.MsParkingResponseJson;
+import fh.muenster.parkingservicejava.entity.parking.MsParkingResponseXml;
 import fh.muenster.parkingservicejava.entity.parking.Parking;
 import fh.muenster.parkingservicejava.entity.parking.ParkingState;
 import fh.muenster.parkingservicejava.entity.parking.ParkingType;
@@ -28,6 +30,7 @@ import fh.muenster.parkingservicejava.repository.capacity.CapacityRepository;
 import fh.muenster.parkingservicejava.repository.parking.ParkingRepository;
 
 @SpringBootApplication
+@EnableTransactionManagement
 public class ParkingServiceJavaApplication implements CommandLineRunner {
 
     private final ParkingRepository parkingRepository;
@@ -47,7 +50,7 @@ public class ParkingServiceJavaApplication implements CommandLineRunner {
     @Transactional
     public void run(final String... args) {
         final RestClient restClient = RestClient.create();
-        final MsParkingResponse parkingResp = restClient.get().uri("https://api.dashboard.smartcity.ms/parking").accept(MediaType.APPLICATION_JSON).retrieve().body(MsParkingResponse.class);
+        final MsParkingResponseJson parkingResp = restClient.get().uri("https://api.dashboard.smartcity.ms/parking").accept(MediaType.APPLICATION_JSON).retrieve().body(MsParkingResponseJson.class);
 
         if (parkingResp != null) {
             final List<Parking> parkings = parkingResp.getFeatures().stream().map(f -> {
@@ -77,36 +80,47 @@ public class ParkingServiceJavaApplication implements CommandLineRunner {
         Thread.ofVirtual().start(() -> {
             final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
             scheduler.scheduleAtFixedRate(() -> {
-                final MsParkingResponse capacityResp = restClient.get().uri("https://api.dashboard.smartcity.ms/parking").accept(MediaType.APPLICATION_JSON).retrieve().body(MsParkingResponse.class);
+                final MsParkingResponseXml capacityResp = restClient.get().uri("https://www.stadt-muenster.de/ms/tiefbauamt/pls/PLS-INet.xml").accept(MediaType.APPLICATION_XML).retrieve().body(MsParkingResponseXml.class);
+
+                capacityRepository.resetLatest();
+
                 if (capacityResp != null) {
                     final List<Capacity> capacities = new ArrayList<>();
-                    for (final MsParkingPlace msp : capacityResp.getFeatures()) {
-                        final Properties obj = msp.getProperties();
+                    final List<MsParkingPlaceXml> notFoundParkings = new ArrayList<>();
+                    final List<Parking> stateCheckedParkings = new ArrayList<>();
 
-                        final Capacity c = new Capacity();
-                        final Parking p = parkingRepository.findByName(obj.getName());
-                        c.setParkingId(p.getId());
-                        c.setName(obj.getName());
-                        c.setTimestamp(LocalDateTime.now());
-                        c.setParkingFree(obj.getParkingFree());
 
-                        capacities.add(c);
+                    for (final MsParkingPlaceXml parking : capacityResp.getFeatures()) {
+                        final String substring = "%" + parking.getName().substring(parking.getName().length() - 10);
+                        final Parking p = parkingRepository.findByNameLikeAndParkingTotal(parking.getName(), parking.getParkingTotal(), substring);
 
-                        final Parking existP = parkingRepository.findByName(msp.getProperties().getName());
+                        if (Objects.nonNull(p)) {
+                            final Capacity c = new Capacity();
 
-                        if (Objects.nonNull(existP)) {
-                            final ParkingState s = Objects.equals(msp.getProperties().getStatus(), "frei") ? ParkingState.Open : ParkingState.Closed;
-                            if (!Objects.equals(existP.getState(), s)) {
-                                existP.setState(s);
-                                parkingRepository.save(existP);
+                            c.setParkingId(p.getId());
+                            c.setName(parking.getName());
+                            c.setTimestamp(LocalDateTime.now());
+                            c.setParkingFree(parking.getParkingFree());
+                            c.setLatest(true);
+
+                            capacities.add(c);
+
+                            final ParkingState s = Objects.equals(parking.getStatus(), "frei") ? ParkingState.Open : ParkingState.Closed;
+                            if (!Objects.equals(p.getState(), s)) {
+                                p.setState(s);
+                                parkingRepository.save(p);
                             }
 
-                            System.out.println("State of the parking with name " + existP.getName() + " was checked and updated if necessary.");
+                            stateCheckedParkings.add(p);
+                        } else {
+                            notFoundParkings.add(parking);
                         }
                     }
 
                     capacityRepository.saveAll(capacities);
                     capacities.forEach(c -> System.out.println("Updated capacity for parking with name: " + c.getName()));
+                    stateCheckedParkings.forEach(p -> System.out.println("State of the parking with name " + p.getName() + " was checked and updated if necessary."));
+                    notFoundParkings.forEach(p -> System.out.println("Could not find parking with name " + p.getName() + " to save capacity and/or update state."));
                 }
             }, 0, 5, TimeUnit.MINUTES);
         });

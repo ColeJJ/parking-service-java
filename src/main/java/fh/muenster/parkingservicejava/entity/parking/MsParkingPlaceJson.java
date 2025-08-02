@@ -1,6 +1,6 @@
 package fh.muenster.parkingservicejava.entity.parking;
 
-public class MsParkingPlace {
+public class MsParkingPlaceJson {
     private String type;
     private Geometry geometry;
     private Properties properties;
