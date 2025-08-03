@@ -1,17 +1,26 @@
 package fh.muenster.parkingservicejava.repository.parking;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-
 import fh.muenster.parkingservicejava.entity.parking.Parking;
+import fh.muenster.parkingservicejava.entity.parking.ParkingState;
 
-public interface ParkingRepository extends JpaRepository<Parking, UUID> {
+public interface ParkingRepository {
+    Optional<Parking> findByNameLikeAndParkingTotal(String name, Integer parkingTotal, String lastCharactersOfName);
+
+    Optional<Parking> findById(UUID id);
+
+    List<Parking> findAll();
+
     boolean existsByName(String name);
 
-    @Query("select p from Parking p where p.name = ?1 or (p.parkingTotal = ?2 and p.name like ?3)")
-    Parking findByNameLikeAndParkingTotal(String name, Integer parkingTotal, String lastCharactersOfName);
+    boolean existsByAddressId(UUID addressId);
 
-    boolean existsByAddressId(UUID addiressId);
+    Parking save(Parking p);
+
+    void updateState(ParkingState state, UUID id);
+
+    void deleteById(UUID id);
 }
