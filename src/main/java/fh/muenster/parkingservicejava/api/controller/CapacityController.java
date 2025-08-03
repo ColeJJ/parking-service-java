@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import fh.muenster.parkingservicejava.api.utils.DataSuccessResponse;
 import fh.muenster.parkingservicejava.entity.capacity.Capacity;
 import fh.muenster.parkingservicejava.repository.capacity.CapacityRepository;
+import fh.muenster.parkingservicejava.repository.capacity.CapacityRepositoryImpl;
 
 @RestController
 public class CapacityController {
@@ -21,7 +22,7 @@ public class CapacityController {
 
     @GetMapping("/api/v1/capacities")
     public DataSuccessResponse<List<Capacity>> getCapacities() {
-        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findAllByOrderByTimestampDesc());
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), capacityRepository.findAllOrderByTimestampDesc());
     }
 
     @GetMapping("/api/v1/live_capacities")
