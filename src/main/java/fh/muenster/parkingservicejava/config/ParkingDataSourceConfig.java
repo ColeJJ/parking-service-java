@@ -50,13 +50,11 @@ public class ParkingDataSourceConfig {
         dataSource.setUsername(dbUsername);
         dataSource.setPassword(dbPassword);
         dataSource.setDriverClassName("org.postgresql.Driver");
-
-        // Connection Pool Konfiguration
         dataSource.setMaximumPoolSize(5);
-        dataSource.setMinimumIdle(2);
+        dataSource.setMinimumIdle(3);
         dataSource.setConnectionTimeout(30000);
-        dataSource.setIdleTimeout(600000);
-        dataSource.setMaxLifetime(1800000);
+        dataSource.setIdleTimeout(300000);
+        dataSource.setMaxLifetime(1200000);
         dataSource.setLeakDetectionThreshold(60000);
 
         return dataSource;

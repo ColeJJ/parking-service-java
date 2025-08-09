@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import fh.muenster.parkingservicejava.entity.capacity.Capacity;
 
@@ -23,11 +24,13 @@ public class CapacityRepositoryImpl implements CapacityRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Capacity> findAllOrderByTimestampDesc() {
         return jdbc.query("select * from capacities order by timestamp desc", (rs, rowNum) -> mapRowToCapacity(rs));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Capacity> findLatestByParkingId(final UUID parkingId) {
         try {
             final Capacity c = jdbc.queryForObject("select * from capacities where parking_id = ? order by timestamp desc limit 1", (rs, NumRow) -> mapRowToCapacity(rs), parkingId);
@@ -38,6 +41,7 @@ public class CapacityRepositoryImpl implements CapacityRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Capacity> findByLatestTrue() {
         return jdbc.query("select * from capacities where latest = true", (rs, rowNum) -> mapRowToCapacity(rs));
     }

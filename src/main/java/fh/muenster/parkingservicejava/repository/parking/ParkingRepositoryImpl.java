@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import fh.muenster.parkingservicejava.entity.parking.Address;
 import fh.muenster.parkingservicejava.entity.parking.Parking;
@@ -28,6 +29,7 @@ public class ParkingRepositoryImpl implements ParkingRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Parking> findByNameLikeAndParkingTotal(final String name, final Integer parkingTotal, final String lastCharactersOfName) {
         try {
             return Optional.ofNullable(jdbc.queryForObject("select * from parkings where name = ? or (parking_total = ? and name like ?)", this::mapRowToParking, name, parkingTotal, lastCharactersOfName));
@@ -37,6 +39,7 @@ public class ParkingRepositoryImpl implements ParkingRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Parking> findById(final UUID id) {
         try {
             return Optional.ofNullable(jdbc.queryForObject("select * from parkings where id = ?", this::mapRowToParking, id));
@@ -46,17 +49,20 @@ public class ParkingRepositoryImpl implements ParkingRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Parking> findAll() {
         return jdbc.query("select * from parkings", this::mapRowToParking);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean existsByName(final String name) {
         final Integer count = jdbc.queryForObject("select count(*) from parkings where name = ?", Integer.class, name);
         return count != null && count > 0;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean existsByAddressId(final UUID addressId) {
         final Integer count = jdbc.queryForObject("select count(*) from parkings where address_id = ?", Integer.class, addressId);
         return count != null && count > 0;
