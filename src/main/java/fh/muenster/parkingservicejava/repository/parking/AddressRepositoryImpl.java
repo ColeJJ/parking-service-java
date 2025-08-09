@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import fh.muenster.parkingservicejava.entity.parking.Address;
 
@@ -22,6 +23,7 @@ public class AddressRepositoryImpl implements AddressRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Address> findByLatitudeAndLongitude(final double lat, final double lon) {
         try {
             final Address a = jdbc.queryForObject("select * from addresses where latitude = ? and longitude = ?", this::mapRowToAddress, lat, lon);
@@ -32,11 +34,13 @@ public class AddressRepositoryImpl implements AddressRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Address> findAll() {
         return jdbc.query("select * from addresses", this::mapRowToAddress);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Address> findById(final UUID id) {
         try {
             final Address a = jdbc.queryForObject("select * from addresses where id = ?", this::mapRowToAddress, id);
