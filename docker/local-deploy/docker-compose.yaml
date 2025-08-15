@@ -51,14 +51,15 @@ services:
       - CAPACITY_DB_NAME=capacity_db_java
       - CAPACITY_DB_USER=admin
       - CAPACITY_DB_PASSWORD=db_pw
+      # JVM Heap Settings
+      - JAVA_TOOL_OPTIONS=-Xms1g -Xmx1g -Xss512k -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp
     depends_on:
       parking_db:
         condition: service_healthy
       capacity_db:
         condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          cpus: 2
-          memory: 2G
-
+    restart: always
+    mem_limit: 2g
+    cpus: 2.0
+    volumes:
+      - ./logs:/tmp
