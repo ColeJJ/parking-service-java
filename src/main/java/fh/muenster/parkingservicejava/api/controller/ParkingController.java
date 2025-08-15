@@ -21,9 +21,11 @@ import fh.muenster.parkingservicejava.entity.parking.Address;
 import fh.muenster.parkingservicejava.entity.parking.Parking;
 import fh.muenster.parkingservicejava.entity.parking.ParkingCreationRequest;
 import fh.muenster.parkingservicejava.entity.parking.ParkingModificationRequest;
+import fh.muenster.parkingservicejava.entity.parking.ParkingModifyResponse;
 import fh.muenster.parkingservicejava.repository.capacity.CapacityRepository;
 import fh.muenster.parkingservicejava.repository.parking.AddressRepository;
 import fh.muenster.parkingservicejava.repository.parking.ParkingRepository;
+import jakarta.validation.Valid;
 
 // todo: response keys passen noch nicht -> bsp parkingId anstelle von parking_id
 @RestController
@@ -46,7 +48,7 @@ public class ParkingController {
 
     @PostMapping("/api/v1/parking")
     public DataSuccessResponse<Parking> createParking(@RequestBody final ParkingCreationRequest body) {
-        final Address a;
+        Address a;
         final Optional<Address> aOpt = addressRepository.findByLatitudeAndLongitude(body.latitude(), body.longitude());
 
         if (aOpt.isPresent()) {
@@ -59,6 +61,7 @@ public class ParkingController {
             a = new Address();
             a.setLatitude(body.latitude());
             a.setLongitude(body.longitude());
+            a = addressRepository.save(a);
         }
 
         final Parking p = new Parking();
@@ -93,16 +96,8 @@ public class ParkingController {
     }
 
     @PutMapping("/api/v1/parking/{id}")
-    public DataSuccessResponse<Parking> modifyParking(@PathVariable final UUID id, @RequestBody final ParkingModificationRequest body) {
-        final Parking p = parkingRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking with id'" + id + "' not found."));
-
-        Optional.ofNullable(body.state()).ifPresent(p::setState);
-        Optional.ofNullable(body.parkingType()).ifPresent(p::setParkingType);
-        Optional.ofNullable(body.name()).ifPresent(p::setName);
-        Optional.ofNullable(body.parkingTotal()).ifPresent(p::setParkingTotal);
-        Optional.ofNullable(body.website()).ifPresent(p::setWebsite);
-
-        return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.save(p));
+    public DataSuccessResponse<ParkingModifyResponse> modifyParking(@PathVariable final UUID id, @Valid @RequestBody final ParkingModificationRequest body) {
+        return new DataSuccessResponse<>(HttpStatus.OK.value(), parkingRepository.update(id, body));
     }
 
     @DeleteMapping("/api/v1/parking/{id}")

@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import fh.muenster.parkingservicejava.entity.parking.Address;
 import fh.muenster.parkingservicejava.entity.parking.Parking;
+import fh.muenster.parkingservicejava.entity.parking.ParkingModificationRequest;
+import fh.muenster.parkingservicejava.entity.parking.ParkingModifyResponse;
 import fh.muenster.parkingservicejava.entity.parking.ParkingState;
 import fh.muenster.parkingservicejava.entity.parking.ParkingType;
 
@@ -77,6 +79,11 @@ public class ParkingRepositoryImpl implements ParkingRepository {
     }
 
     @Override
+    public ParkingModifyResponse update(final UUID id, final ParkingModificationRequest req) {
+        return jdbc.queryForObject("update parkings set name = ?, website = ?, parking_total = ?, parking_type = ?::parking_type, state = ?::parking_state where id = ? returning id, name, website, parking_total, parking_type, state", this::mapRowToParkingModifyResponse, req.name(), req.website(), req.parkingTotal(), req.parkingType().getValue(), req.state().getValue(), id);
+    }
+
+    @Override
     public void updateState(final ParkingState state, final UUID id) {
         jdbc.update("update parkings set state = ?::parking_state where id = ?", state.getValue(), id);
     }
@@ -95,8 +102,22 @@ public class ParkingRepositoryImpl implements ParkingRepository {
         p.setName(rs.getString("name"));
         p.setWebsite(rs.getString("website"));
 
-        final Optional<Address> aOpt = addressRepository.findById(UUID.fromString(rs.getString("address_id")));
-        aOpt.ifPresent(p::setAddress);
+        if (rs.getString("address_id") != null) {
+            final Optional<Address> aOpt = addressRepository.findById(UUID.fromString(rs.getString("address_id")));
+            aOpt.ifPresent(p::setAddress);
+        }
+
+        return p;
+    }
+
+    private ParkingModifyResponse mapRowToParkingModifyResponse(final ResultSet rs, final int rowNum) throws SQLException {
+        final ParkingModifyResponse p = new ParkingModifyResponse();
+        p.setId(UUID.fromString(rs.getString("id")));
+        p.setState(Objects.equals(rs.getString("state"), "open") ? ParkingState.Open : ParkingState.Closed);
+        p.setParkingTotal(rs.getInt("parking_total"));
+        p.setParkingType(Objects.equals(rs.getString("parking_type"), "parking_space") ? ParkingType.ParkingSpace : ParkingType.ParkingGarage);
+        p.setName(rs.getString("name"));
+        p.setWebsite(rs.getString("website"));
 
         return p;
     }
